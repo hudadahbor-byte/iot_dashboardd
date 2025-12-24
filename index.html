@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Smart Campus IoT System</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  direction:rtl;
+  background:#f4f6f9;
+}
+header{
+  background:#0b2a45;
+  color:white;
+  padding:20px;
+  text-align:center;
+}
+.container{
+  width:95%;
+  margin:auto;
+}
+.section{
+  background:white;
+  margin:20px 0;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 4px 8px rgba(0,0,0,0.1);
+}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+.card{
+  background:#eef2f7;
+  padding:15px;
+  border-radius:10px;
+  text-align:center;
+  font-size:16px;
+}
+.ok{color:green;font-weight:bold;}
+.warn{color:red;font-weight:bold;}
+img{
+  width:320px;
+  border-radius:10px;
+  border:2px solid #0b2a45;
+}
+.flex{
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  flex-wrap:wrap;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  padding:10px;
+  border-bottom:1px solid #ccc;
+  text-align:center;
+}
+th{
+  background:#0b2a45;
+  color:white;
+}
+.footer{
+  text-align:center;
+  padding:10px;
+  color:#666;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>جامعة دمشق</h2>
+  <h3>كلية الهندسة الميكانيكية والكهربائية</h3>
+  <h3>المعهد التقاني للحاسوب</h3>
+  <p>نظام مراقبة ذكي للبيئة الجامعية باستخدام IoT</p>
+  <p id="date"></p>
+  <p class="ok">🟢 النظام يعمل بشكل طبيعي</p>
+</header>
+
+<div class="container">
+
+<!-- Environmental & Safety Sensors -->
+<div class="section">
+<h3>📡 الحالة البيئية والأمنية للقاعة</h3>
+<div class="cards">
+  <div class="card" id="temp">🌡️ درجة الحرارة داخل القاعة</div>
+  <div class="card" id="hum">💧 نسبة الرطوبة</div>
+  <div class="card" id="air">🌫️ جودة الهواء</div>
+  <div class="card" id="gas">🔥 حالة تسريب الغاز</div>
+  <div class="card" id="flame">🚨 حالة الحريق</div>
+  <div class="card" id="light">💡 شدة الإضاءة</div>
+  <div class="card" id="emergency">🆘 حالة الطوارئ</div>
+</div>
+</div>
+
+<!-- Camera -->
+<div class="section">
+<h3>📷 الكاميرا الذكية (تسجيل الحضور)</h3>
+<div class="flex">
+  <img id="camera">
+  <div>
+    <h4>نتيجة التعرف على الوجه</h4>
+    <p id="name">بانتظار التقاط صورة...</p>
+    <p id="result"></p>
+  </div>
+</div>
+</div>
+
+<!-- Attendance -->
+<div class="section">
+<h3>🧑‍🎓 سجل الحضور لليوم</h3>
+<table>
+<thead>
+<tr>
+  <th>الاسم</th>
+  <th>الوقت</th>
+  <th>الحالة</th>
+</tr>
+</thead>
+<tbody id="attendance"></tbody>
+</table>
+</div>
+
+</div>
+
+<div class="footer">
+مشروع تخرج – Smart Campus IoT System
+</div>
+
+<script>
+// تاريخ اليوم تلقائي
+document.getElementById("date").innerText =
+"تاريخ اليوم: " + new Date().toLocaleDateString();
+
+// طلاب معروفين
+const students=[
+  "سقراط دخل الله",
+  "هدى دحبور",
+  "تهاني نورو",
+  "حمزة الحمزة",
+  "حمزة الطباع",
+  "لينا الحجار"
+];
+
+// سجل الحضور
+let attendance={};
+
+// تحديث الحساسات (محاكاة واقعية)
+function updateSensors(){
+  document.getElementById("temp").innerText =
+    "🌡️ درجة الحرارة: " + (22+Math.random()*5).toFixed(1) + " °C (طبيعي)";
+
+  document.getElementById("hum").innerText =
+    "💧 الرطوبة: " + (45+Math.random()*15).toFixed(0) + " % (مريحة)";
+
+  document.getElementById("air").innerText =
+    "🌫️ جودة الهواء: جيدة";
+
+  document.getElementById("gas").innerText =
+    Math.random()>0.9 ? "🔥 تسريب غاز – خطر" : "✅ لا يوجد تسريب";
+
+  document.getElementById("flame").innerText =
+    Math.random()>0.95 ? "🚨 حريق مكتشف – إنذار" : "✅ لا يوجد حريق";
+
+  document.getElementById("light").innerText =
+    "💡 الإضاءة: مناسبة للدراسة";
+
+  document.getElementById("emergency").innerText =
+    "🆘 لا يوجد حالة طوارئ";
+}
+
+// كاميرا + تسجيل حضور تلقائي
+function newCapture(){
+  document.getElementById("camera").src =
+    "https://via.placeholder.com/320x240?time="+Date.now();
+
+  const pool=[...students,"غير معروف"];
+  const detected=pool[Math.floor(Math.random()*pool.length)];
+
+  if(detected==="غير معروف"){
+    document.getElementById("name").innerText =
+      "❌ شخص غير معروف";
+    document.getElementById("result").innerText =
+      "لم يتم تسجيل حضور";
+    document.getElementById("result").className="warn";
+    return;
+  }
+
+  if(attendance[detected]) return;
+
+  attendance[detected]=true;
+  document.getElementById("name").innerText = detected;
+  document.getElementById("result").innerText =
+    "✔ تم تسجيل الحضور بنجاح";
+  document.getElementById("result").className="ok";
+
+  const tr=document.createElement("tr");
+  tr.innerHTML=`
+    <td>${detected}</td>
+    <td>${new Date().toLocaleTimeString()}</td>
+    <td class="ok">حاضر</td>
+  `;
+  document.getElementById("attendance").appendChild(tr);
+}
+
+// تشغيل تلقائي
+updateSensors();
+newCapture();
+setInterval(updateSensors,5000);
+setInterval(newCapture,7000);
+</script>
+
+</body>
+</html>
